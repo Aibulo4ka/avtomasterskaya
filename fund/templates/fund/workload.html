@@ -1,0 +1,93 @@
+{% extends 'fund/base.html' %}
+{% block title %}Загрузка механиков — Автомастерская{% endblock %}
+{% block content %}
+<h1>Отчёт о загрузке механиков</h1>
+<p>Процедура <code>generate_workload_report()</code> заполняет таблицу актуальной статистикой.</p>
+
+<form method="post" style="margin-bottom:12px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="generate">
+    <button type="submit">Сгенерировать отчёт</button>
+</form>
+
+{% if rows or search or min_open %}
+<form method="get" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;max-width:700px">
+    <div>
+        <label>Поиск по ФИО</label>
+        <input type="text" name="q" value="{{ search }}" placeholder="Введите фамилию…">
+    </div>
+    <div>
+        <label>Открытых заказов ≥</label>
+        <input type="number" name="min_open" value="{{ min_open }}" min="0" style="width:80px">
+    </div>
+    <button type="submit">Фильтр</button>
+    {% if search or min_open %}
+    <a href="{% url 'fund:workload' %}" style="align-self:center;font-size:13px">Сбросить</a>
+    {% endif %}
+</form>
+{% endif %}
+
+{% if rows %}
+<p style="color:#666;font-size:13px">Записей: {{ total }}, страница {{ page }} из {{ total_pages }}</p>
+
+<table>
+    <thead>
+    <tr>
+        {% if sort == 'tabelnyy_nomer' %}<th><a href="?sort=-tabelnyy_nomer&q={{ search }}&min_open={{ min_open }}">Таб. номер ↑</a></th>
+        {% elif sort == '-tabelnyy_nomer' %}<th><a href="?sort=tabelnyy_nomer&q={{ search }}&min_open={{ min_open }}">Таб. номер ↓</a></th>
+        {% else %}<th><a href="?sort=tabelnyy_nomer&q={{ search }}&min_open={{ min_open }}">Таб. номер</a></th>{% endif %}
+
+        {% if sort == 'fio' %}<th><a href="?sort=-fio&q={{ search }}&min_open={{ min_open }}">ФИО ↑</a></th>
+        {% elif sort == '-fio' %}<th><a href="?sort=fio&q={{ search }}&min_open={{ min_open }}">ФИО ↓</a></th>
+        {% else %}<th><a href="?sort=fio&q={{ search }}&min_open={{ min_open }}">ФИО</a></th>{% endif %}
+
+        {% if sort == 'open_orders' %}<th><a href="?sort=-open_orders&q={{ search }}&min_open={{ min_open }}">Открытых ↑</a></th>
+        {% elif sort == '-open_orders' %}<th><a href="?sort=open_orders&q={{ search }}&min_open={{ min_open }}">Открытых ↓</a></th>
+        {% else %}<th><a href="?sort=-open_orders&q={{ search }}&min_open={{ min_open }}">Открытых</a></th>{% endif %}
+
+        {% if sort == 'completed_orders' %}<th><a href="?sort=-completed_orders&q={{ search }}&min_open={{ min_open }}">Завершённых ↑</a></th>
+        {% elif sort == '-completed_orders' %}<th><a href="?sort=completed_orders&q={{ search }}&min_open={{ min_open }}">Завершённых ↓</a></th>
+        {% else %}<th><a href="?sort=-completed_orders&q={{ search }}&min_open={{ min_open }}">Завершённых</a></th>{% endif %}
+
+        {% if sort == 'overdue_orders' %}<th><a href="?sort=-overdue_orders&q={{ search }}&min_open={{ min_open }}">Просроченных ↑</a></th>
+        {% elif sort == '-overdue_orders' %}<th><a href="?sort=overdue_orders&q={{ search }}&min_open={{ min_open }}">Просроченных ↓</a></th>
+        {% else %}<th><a href="?sort=-overdue_orders&q={{ search }}&min_open={{ min_open }}">Просроченных</a></th>{% endif %}
+
+        {% if sort == 'total_revenue' %}<th><a href="?sort=-total_revenue&q={{ search }}&min_open={{ min_open }}">Выручка ↑</a></th>
+        {% elif sort == '-total_revenue' %}<th><a href="?sort=total_revenue&q={{ search }}&min_open={{ min_open }}">Выручка ↓</a></th>
+        {% else %}<th><a href="?sort=-total_revenue&q={{ search }}&min_open={{ min_open }}">Выручка (руб.)</a></th>{% endif %}
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+        <tr>
+            <td>{{ r.tabelnyy_nomer }}</td>
+            <td>{{ r.fio }}</td>
+            <td>{{ r.open_orders }}</td>
+            <td>{{ r.completed_orders }}</td>
+            <td>{{ r.overdue_orders }}</td>
+            <td>{{ r.total_revenue }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{# Пагинация #}
+<div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+    {% if page > 1 %}
+        <a href="?page=1&sort={{ sort }}&q={{ search }}&min_open={{ min_open }}">Первая</a>
+        <a href="?page={{ page|add:"-1" }}&sort={{ sort }}&q={{ search }}&min_open={{ min_open }}">← Назад</a>
+    {% endif %}
+
+    <span style="font-size:14px">{{ page }} / {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+        <a href="?page={{ page|add:"1" }}&sort={{ sort }}&q={{ search }}&min_open={{ min_open }}">Вперёд →</a>
+        <a href="?page={{ total_pages }}&sort={{ sort }}&q={{ search }}&min_open={{ min_open }}">Последняя</a>
+    {% endif %}
+</div>
+
+{% else %}
+<p><i>Ничего не найдено.{% if not search and not min_open %} Нажмите «Сгенерировать отчёт» выше.{% endif %}</i></p>
+{% endif %}
+{% endblock %}

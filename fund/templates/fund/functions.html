@@ -1,0 +1,65 @@
+{% extends 'fund/base.html' %}
+{% block title %}Функции и процедуры — Автомастерская{% endblock %}
+{% block content %}
+<h1>SQL-функции и процедуры</h1>
+
+{% if error %}<div class="err">⚠ {{ error }}</div>{% endif %}
+
+<h2>Функции</h2>
+
+<h3>1. order_status(zakaz_id)</h3>
+<p>Возвращает статус заказа: <code>В работе</code> / <code>Просрочен</code> / <code>Завершён в срок</code> / <code>Завершён с задержкой</code>.</p>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="which" value="status">
+    {{ status_form.as_p }}
+    <button type="submit">Вызвать функцию</button>
+</form>
+{% if status_result is not None %}
+    <div class="ok">Результат: <b>{{ status_result }}</b></div>
+{% endif %}
+
+<h3>2. mechanic_revenue(mekh_id, start_date, end_date)</h3>
+<p>Возвращает суммарную выручку, количество закрытых заказов и средний чек механика за период.</p>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="which" value="revenue">
+    {{ revenue_form.as_p }}
+    <button type="submit">Вызвать функцию</button>
+</form>
+{% if revenue_result %}
+    <div class="ok">
+        Выручка: <b>{{ revenue_result.revenue }} руб.</b><br>
+        Закрытых заказов: <b>{{ revenue_result.closed_count }}</b><br>
+        Средний чек: <b>{{ revenue_result.avg_check }} руб.</b>
+    </div>
+{% endif %}
+
+<hr>
+
+<h2>Процедуры</h2>
+
+<h3>3. close_order(zakaz_id, close_date)</h3>
+<p>Закрывает заказ — устанавливает фактическую дату выдачи. Проверяет: заказ существует, ещё не закрыт, дата корректна.</p>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="which" value="close">
+    {{ close_form.as_p }}
+    <button type="submit">Вызвать процедуру</button>
+</form>
+{% if close_result %}
+    <div class="ok">{{ close_result }}</div>
+{% endif %}
+
+<h3>4. generate_workload_report()</h3>
+<p>Генерирует отчёт о загрузке всех механиков в таблицу <code>workload_report</code>.</p>
+<p><a href="{% url 'fund:workload' %}">Перейти к странице загрузки →</a></p>
+
+<hr>
+<p style="color:#666;font-size:13px">
+Подсказка: для функции order_status найдите ID заказа в
+<a href="/admin/fund/zakaz/">Управление → Заказы</a>.
+Для mechanic_revenue — табельный номер механика в
+<a href="/admin/fund/avtomekhanik/">Механики</a>.
+</p>
+{% endblock %}

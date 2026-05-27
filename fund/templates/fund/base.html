@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Автомастерская{% endblock %}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; background: #f7f8fa; color: #222; }
+        nav { background: #2c3e50; color: white; padding: 12px 24px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+        nav a { color: white; text-decoration: none; font-weight: 500; }
+        nav a:hover { text-decoration: underline; }
+        nav .brand { font-weight: bold; margin-right: 30px; }
+        main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        h1, h2, h3 { color: #2c3e50; }
+        table { width: 100%; border-collapse: collapse; background: white; margin: 12px 0 24px; }
+        th, td { border: 1px solid #e1e4e8; padding: 8px 10px; text-align: left; font-size: 14px; }
+        th { background: #f0f3f7; }
+        form { background: white; padding: 16px; border: 1px solid #e1e4e8; border-radius: 6px; margin-bottom: 16px; max-width: 520px; }
+        form label { display: block; margin: 8px 0 4px; font-weight: 500; }
+        form input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; min-width: 220px; }
+        button { background: #2c5fcc; color: white; border: 0; padding: 8px 18px; border-radius: 4px; cursor: pointer; margin-top: 10px; font-size: 14px; }
+        button:hover { background: #1f4ca8; }
+        .ok { background: #e6f7ec; border: 1px solid #b2dbc0; padding: 12px; border-radius: 6px; color: #1a5d31; margin: 10px 0; }
+        .err { background: #fce8e8; border: 1px solid #f5b3b3; padding: 12px; border-radius: 6px; color: #8a1f1f; margin: 10px 0; white-space: pre-wrap; font-family: monospace; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .card { background: white; padding: 16px; border-radius: 6px; border: 1px solid #e1e4e8; }
+        .card .n { font-size: 28px; font-weight: bold; color: #2c5fcc; }
+        .card .l { color: #555; font-size: 13px; }
+    </style>
+</head>
+<body>
+<nav>
+    <span class="brand">Автомастерская (вар. 6)</span>
+    <a href="{% url 'fund:home' %}">Главная</a>
+    <a href="{% url 'fund:tables' %}">Таблицы</a>
+    <a href="{% url 'fund:functions' %}">Функции / Процедуры</a>
+    <a href="{% url 'fund:archive' %}">Архив заказов</a>
+    <a href="{% url 'fund:workload' %}">Загрузка механиков</a>
+    <a href="/admin/">Управление (CRUD)</a>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

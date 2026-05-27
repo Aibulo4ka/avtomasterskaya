@@ -1,0 +1,31 @@
+{% extends 'fund/base.html' %}
+{% block title %}Главная — Автомастерская{% endblock %}
+{% block content %}
+<h1>АИС «Автомастерская»</h1>
+<p>Итоговая работа по SQL. Вариант 6 — Гаянов А.</p>
+
+<h2>Содержимое таблиц</h2>
+<div class="cards">
+    <div class="card"><div class="n">{{ counts.vid_rabot }}</div><div class="l">видов работ</div></div>
+    <div class="card"><div class="n">{{ counts.avtomobil }}</div><div class="l">автомобилей</div></div>
+    <div class="card"><div class="n">{{ counts.avtomekhanik }}</div><div class="l">механиков</div></div>
+    <div class="card"><div class="n">{{ counts.zakaz }}</div><div class="l">заказов</div></div>
+    <div class="card"><div class="n">{{ counts.archive }}</div><div class="l">записей в архиве</div></div>
+</div>
+
+<h2>Навигация</h2>
+<ul>
+    <li><b><a href="{% url 'fund:tables' %}">Таблицы</a></b> — содержимое всех таблиц.</li>
+    <li><b><a href="{% url 'fund:functions' %}">Функции / Процедуры</a></b> — вызов SQL-функций и процедур.</li>
+    <li><b><a href="/admin/">Управление (CRUD)</a></b> — добавление/изменение/удаление записей.</li>
+    <li><b><a href="{% url 'fund:archive' %}">Архив заказов</a></b> — таблица, заполняемая триггером архивации.</li>
+    <li><b><a href="{% url 'fund:workload' %}">Загрузка механиков</a></b> — отчёт, генерируемый процедурой.</li>
+</ul>
+
+<h3>Подсказка для проверки триггеров</h3>
+<ol>
+    <li>Откройте <a href="/admin/fund/zakaz/">список заказов</a>, измените стоимость в меньшую сторону — триггер запретит.</li>
+    <li>Измените у заказа любое поле — в <a href="{% url 'fund:archive' %}">Архиве</a> появится старая запись.</li>
+    <li>Создайте 11-й открытый заказ одному механику — триггер ограничит загрузку.</li>
+</ol>
+{% endblock %}

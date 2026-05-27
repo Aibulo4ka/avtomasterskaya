@@ -1,0 +1,24 @@
+{% extends 'fund/base.html' %}
+{% block title %}Таблицы — Автомастерская{% endblock %}
+{% block content %}
+<h1>Содержимое таблиц</h1>
+<p>Первые 10 строк каждой таблицы. Полный CRUD — в <a href="/admin/">Управление</a>.</p>
+
+{% for name, rows in samples.items %}
+    <h2>{{ name }}</h2>
+    {% if rows %}
+        <table>
+            <thead>
+                <tr>{% for key in rows.0.keys %}<th>{{ key }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>{% for v in row.values %}<td>{{ v|default:'—' }}</td>{% endfor %}</tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p><i>Таблица пустая.</i></p>
+    {% endif %}
+{% endfor %}
+{% endblock %}

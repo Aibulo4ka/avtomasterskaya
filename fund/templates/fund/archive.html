@@ -1,0 +1,40 @@
+{% extends 'fund/base.html' %}
+{% block title %}Архив заказов — Автомастерская{% endblock %}
+{% block content %}
+<h1>Архив заказов (триггер trg_zakaz_archive)</h1>
+<p>Триггер копирует <b>старые значения</b> при UPDATE/DELETE на таблице <code>zakaz</code>.</p>
+
+<p>Записей в архиве: <b>{{ rows|length }}</b> (показано до 200)</p>
+
+{% if rows %}
+<table>
+    <thead>
+    <tr>
+        <th>#</th><th>Операция</th><th>Когда</th><th>Кем (PG-роль)</th>
+        <th>zakaz_id</th><th>avto_id</th><th>mekh_id</th><th>vid_id</th>
+        <th>Стоимость</th><th>Дата приёма</th><th>Плановая</th><th>Фактическая</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td><b>{{ r.operation }}</b></td>
+            <td>{{ r.changed_at|date:"d.m.Y H:i:s" }}</td>
+            <td>{{ r.changed_by }}</td>
+            <td>{{ r.zakaz_id }}</td>
+            <td>{{ r.avtomobil_id }}</td>
+            <td>{{ r.avtomekhanik_id }}</td>
+            <td>{{ r.vid_rabot_id }}</td>
+            <td>{{ r.stoimost }}</td>
+            <td>{{ r.data_vydachi|date:"d.m.Y" }}</td>
+            <td>{{ r.planovaya_data|date:"d.m.Y" }}</td>
+            <td>{{ r.realnaya_data|date:"d.m.Y"|default:'—' }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p><i>Архив пустой. Зайдите в <a href="/admin/fund/zakaz/">Заказы</a>, отредактируйте любой — здесь появится запись.</i></p>
+{% endif %}
+{% endblock %}
